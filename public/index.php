@@ -38,15 +38,18 @@ if ($method ==='POST' && $path === '/api/alertas') {
     exit;
 }
 
-if ($method === 'DELETE' && $path === 'api/alertas') {
-    $id = $_GET['id'];
-    if ($id) {
-        $alertaController->deletar($id);
-    } else {
-        http_response_code(400);
-        echo json_encode(["message" => "ID não fornecido"]);
+// Altere apenas a parte do DELETE existente para esta lógica:
+// Trata o DELETE capturando o ID do final da URL (ex: /api/alertas/7)
+if ($method === 'DELETE' || $_SERVER['REQUEST_METHOD'] === 'DELETE') {
+    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $partes = explode('/', trim($path, '/'));
+    $id = (int) end($partes);
+
+    if ($id > 0) {
+        $controller = new AlertaControler($pdo);
+        $controller->deletar($id);
+        exit;
     }
-    exit;
 }
 
 http_response_code(404);
